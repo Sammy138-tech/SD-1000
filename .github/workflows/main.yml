@@ -1,33 +1,28 @@
-name: Build SD-1000 UF2
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+name: Build
+on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
-
-      - name: Install RP2040 Core and Libraries
-        run: |
-          URL="https://github.com"
-          URL="${URL}/releases/download/global/package_rp2040_index.json"
-          arduino-cli core update-index --additional-urls "$URL"
-          arduino-cli core install rp2040:rp2040 --additional-urls "$URL"
-          arduino-cli lib install "Adafruit SPIFlash" "SdFat - Adafruit Fork" "Adafruit TinyUSB Library"
-
-      - name: Compile Sketch
-        run: |
-          FQBN="rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250,usbstack=tinyusb"
-          arduino-cli compile --fqbn "$FQBN" --output-dir build SD-1000
-
-      - name: Upload UF2 Artifact
-        uses: actions/upload-artifact@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          U1="https://github.com"
+          U2="arduino-pico/releases/download/"
+          U3="global/package_rp2040_index.json"
+          URL="$U1$U2$U3"
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls "$URL"
+          arduino-cli core update-index
+          arduino-cli core install rp2040:rp2040
+          arduino-cli lib install "Adafruit SPIFlash"
+          arduino-cli lib install "SdFat - Adafruit Fork"
+          arduino-cli lib install "Adafruit TinyUSB Library"
+      - run: |
+          B="rp2040:rp2040:rpipico:"
+          F="flash=2097152_1048576,freq=250,usbstack=tinyusb"
+          arduino-cli compile --fqbn "$B$F" --output-dir out SD-1000
+      - uses: actions/upload-artifact@v4
         with:
-          name: SD-1000-firmware
-          path: build/*.uf2
+          name: firmware
+          path: out/*.uf2
