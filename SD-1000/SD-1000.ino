@@ -225,14 +225,9 @@ void reset() {
 //                     LOAD ROM
 ////////////////////////////////////////////////////////////////////////////////////
 void loadROM(){ 
-  String riga;
-  int numErr=0;
-  
-  for(int i=0;i<(sizeof(_actest));i++){
-    unsigned int dataW= _actest[i];
-    ROM[i]=dataW;
-  }
+  // Tyhjä, jotta alkuruutu ei vilahda käynnistyksessä
 }
+
 ////////////////////////////////////////////////////////////////////////////////////
 //                     LOAD Game
 ////////////////////////////////////////////////////////////////////////////////////
@@ -537,62 +532,18 @@ void setup() {
 ////////////////////////////////////////////////////////////////////////////////////    
   
 void loop() 
-
 {
-  int i=0;
-  int cmd=0; // start with read files
-  // Initialize GPIO pins
-   curPath[0]='/';
-   curPath[1]=0;
- 
-  while (1) {
-	 cmd_executing=false;
-     cmd=ROM[50000];
-
-     if ((cmd>0)&&!(cmd_executing)) {
-      switch (cmd) {
-      case 1:  // read file list
-        cmd_executing=true;
-        //sleep_ms(200);
-	    ROM[50000]=0;
-    	SEGAMenu(1);
-	 	ROM[49999]=1;
-      	break;
-      case 2:  // run file list
-        cmd_executing=true;
-    	ROM[50000]=0;
-	 	LoadGame();
-		ROM[49999]=1;
-      	break;
-      case 3:  // next page
-	    sleep_ms(200);
-	    cmd_executing=true;
-      	ROM[50000]=0;
-     	SEGAMenu(2);
-		ROM[49999]=1;
-      	break;
-      case 4:  // prev page
-        cmd_executing=true;
-      	ROM[50000]=0;
-     	SEGAMenu(3);
-		ROM[49999]=1;
-      	break;
-	  case 5:  // up dir
-        cmd_executing=true;
-      	sleep_ms(200);
-	    ROM[50000]=0;
-      	DirUp();
-		SEGAMenu(1);
-		ROM[49999]=1;
-      	break;
-    }     
-   }
-  }
-  //printLog();
+  load_file("/Superbio.sc");
   
-  //Serial.println("");
-  i=0;
- }
+  reset();
+  memcpy(ROM, game, BINLENGTH);
+  reset();
+  
+  while (1) {
+    sleep_ms(100);
+  }
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////
 //                     MAIN LOOP
