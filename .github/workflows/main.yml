@@ -7,10 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          U1="https://github.com"
-          U2="arduino-pico/releases/download/"
-          U3="global/package_rp2040_index.json"
-          URL="$U1$U2$U3"
+          P1="https://github.com"
+          P2="philhower/arduino-pico/releases/"
+          P3="download/global/package_rp2040_index.json"
+          URL="$P1$P2$P3"
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls "$URL"
           arduino-cli core update-index
