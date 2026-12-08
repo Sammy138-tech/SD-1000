@@ -15,13 +15,16 @@ jobs:
 
       - name: Install RP2040 Core and Libraries
         run: |
-          arduino-cli core update-index --additional-urls https://github.com
-          arduino-cli core install rp2040:rp2040 --additional-urls https://github.com
+          URL="https://github.com"
+          URL="${URL}/releases/download/global/package_rp2040_index.json"
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install rp2040:rp2040 --additional-urls "$URL"
           arduino-cli lib install "Adafruit SPIFlash" "SdFat - Adafruit Fork" "Adafruit TinyUSB Library"
 
       - name: Compile Sketch
         run: |
-          arduino-cli compile --fqbn rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250,usbstack=tinyusb --output-dir build SD-1000
+          FQBN="rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250,usbstack=tinyusb"
+          arduino-cli compile --fqbn "$FQBN" --output-dir build SD-1000
 
       - name: Upload UF2 Artifact
         uses: actions/upload-artifact@v4
