@@ -13,9 +13,11 @@ jobs:
       - name: Compile Sketch
         uses: arduino/compile-sketches@v1
         with:
-          fqbn: rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250
+          fqbn: rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250,usbstack=tinyusb
           sketch-paths: |
             SD-1000
+          cli-compile-flags: |
+            --output-dir build
           libraries: |
             Adafruit SPIFlash
             SdFat - Adafruit Fork
@@ -24,10 +26,9 @@ jobs:
             - name: rp2040:rp2040
               source-url: https://github.com
           enable-deltas-report: false
-          output-path: build
 
       - name: Upload UF2 Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SD-1000-firmware
-          path: build/**/*.uf2
+          path: build/*.uf2
