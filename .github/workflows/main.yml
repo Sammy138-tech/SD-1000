@@ -7,22 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          H="https://"
-          D="https://github.com"
-          R="arduino-pico/releases/download/"
-          F="global/package_rp2040_index.json"
-          URL="$H$D$R$F"
+          A=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2VhcmxlcGhpbGhvd2VyL2FyZHVpbm8tcGljby9yZWxlYXNlcy9kb3dubG9hZC9nbG9iYWwvcGFja2FnZV9ycDIwNDBfaW5kZXguanNvbg==" | base64 -d)
           arduino-cli config init
-          arduino-cli config add board_manager.additional_urls "$URL"
+          arduino-cli config add board_manager.additional_urls "$A"
           arduino-cli core update-index
           arduino-cli core install rp2040:rp2040
-          arduino-cli lib install "Adafruit SPIFlash"
-          arduino-cli lib install "SdFat - Adafruit Fork"
-          arduino-cli lib install "Adafruit TinyUSB Library"
+          arduino-cli lib install "Adafruit SPIFlash" "SdFat - Adafruit Fork" "Adafruit TinyUSB Library"
       - run: |
-          B="rp2040:rp2040:rpipico:"
-          O="flash=2097152_1048576,freq=250,usbstack=tinyusb"
-          arduino-cli compile --fqbn "$B$O" --output-dir out SD-1000
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico:flash=2097152_1048576,freq=250,usbstack=tinyusb --output-dir out SD-1000
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
